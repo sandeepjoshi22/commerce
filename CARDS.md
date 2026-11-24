@@ -11,7 +11,7 @@ Single source of truth for what's done and what's next. Lives in the repo, updat
 - Missed days: resume from the parking note. No catch-up.
 
 ## Now
-- [ ] **M1-02 Atomic conditional update** — `UPDATE ... SET stock = stock - ? WHERE id = ? AND stock >= ?`; check rows affected. Prediction first.
+_(empty — pull the next card from **Next**)_
 
 ## Next — M1 Inventory correctness (see `ROADMAP.md`; order can change)
 - [ ] **M1-05 Isolation levels** — `REPEATABLE READ` / `SERIALIZABLE` serialization failures.
@@ -32,8 +32,10 @@ Single source of truth for what's done and what's next. Lives in the repo, updat
 - [x] **M1-03 Optimistic locking** — `@Version` + retry; 0 oversold on all runs, lost sales without retry. → `docs/labs/02-fixing-oversell.md` step 1 (2026-11-10)
 - [x] **M1-04 Pessimistic locking** — `SELECT ... FOR UPDATE`; 10 sold, 0 conflicts, honest "out of stock". Deadlock explained by reasoning only (test dropped as too complex, not observed). → `docs/labs/02-fixing-oversell.md` step 2 (2026-11-11)
 
+- [x] **M1-02 Atomic conditional update** — `UPDATE ... WHERE id = ? AND stock >= ?`, check rows affected. 10 sold, 0 oversold, 90 honest "out of stock", no retry or lock. Speed vs pessimistic inconclusive (one round, warm-up), prediction 4 not supported. → `docs/labs/02-fixing-oversell.md` step 3 (2026-11-24)
+
 ## Parking note
-Next: start M1-02 (atomic conditional update). Write the prediction in the lab note BEFORE running. Hand-write the repository query and check rows affected.
+Next: pull M1-05 (isolation levels) into Now and write the prediction in a lab note BEFORE running. Open items: M1-02 speed comparison needs several rounds in one run (planned for M1-07); the `clearAutomatically` stale-read effect is reasoned, not tested. M1-02 code and tests are uncommitted.
 
 ## DSA log (minimum ~3/week)
 | Week of | Problems | Pattern |

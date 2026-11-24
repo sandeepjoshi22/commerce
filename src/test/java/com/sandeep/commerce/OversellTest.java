@@ -60,8 +60,10 @@ class OversellTest {
             //"optimistic,   10, 3",
             //"optimistic,   10, 10",
            // "optimistic,  100, 10",
-            "pessimistic,  10, 1",
+            //"pessimistic,  10, 1",
            // "pessimistic, 100, 1",
+            "atomic,       10, 1",   // M1-02: single conditional UPDATE, no retry
+            "atomic,      100, 1",
     })
     void doesNotOversellUnderConcurrency(String strategy, int threads, int maxAttempts) throws Exception {
         RetryingOrderPlacer orderPlacer = new RetryingOrderPlacer(inventoryService, maxAttempts);
@@ -80,6 +82,10 @@ class OversellTest {
                 try {
                     if (strategy.equals("pessimistic")) {
                         inventoryService.placeOrderWithLock(PRODUCT_ID, 1);
+                        attempts.incrementAndGet();
+                    } else if (strategy.equals("atomic")) {
+                        // TODO(M1-02): you write InventoryService.placeOrderAtomic(Long, int);
+                        inventoryService.placeOrderAtomic(PRODUCT_ID, 1);
                         attempts.incrementAndGet();
                     } else {
                         attempts.addAndGet(orderPlacer.placeOrder(PRODUCT_ID, 1));

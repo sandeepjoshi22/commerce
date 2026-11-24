@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.NoSuchElementException;
+
 @Service
 @RequiredArgsConstructor
 public class InventoryService {
@@ -34,4 +36,19 @@ public class InventoryService {
         product.updateStock(product.getStock() - qty);
     }
 
+    @Transactional
+    public void placeOrderAtomic(Long productId, int qty){
+        if(qty <=0){
+            throw new IllegalArgumentException("Quantity must be greater than 0");
+        }
+        // One statement on the happy path: check and decrement happen inside the UPDATE.
+        int rowsUpdated = productRepository.placeOrderAtomic(productId, qty);
+        if(rowsUpdated==0){
+            // 0 rows means either no such product or not enough stock; only now do we find out which.
+            if(!productRepository.existsById(productId)){
+                throw new NoSuchElementException("Product not found: " + productId);
+            }
+            throw new IllegalArgumentException("Out of stock");
+        }
+    }
 }
