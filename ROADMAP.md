@@ -1,163 +1,150 @@
-# Commerce Lab — Roadmap
+# Commerce Lab — 30-Day Interview Roadmap (Dec 4, 2026 → Jan 2, 2027)
 
-The map. `CARDS.md` is the daily execution list (Now / Parking note / Done); this file says **where each card fits and why it matters**.
+The map for the interview sprint. `CARDS.md` is the daily execution list; this file says **what each module covers and why**. The original 7-module roadmap (all cards, ~2.5 h/day pace) is kept in `docs/ROADMAP-full.md`; cards cut here can resume from it after the sprint.
 
-Every module ends with: a working feature, lab notes, interview answers you can give without notes, and one system-design exercise.
+**Target role:** senior backend engineer (Java/Spring) building production AI systems. Not DSA-heavy product companies.
+**Rule zero:** nothing goes on the resume until it exists in this repo.
 
 ---
 
-## Timeline (estimates, ~2.5 h/day — slipping is fine, restarting is not)
+## Why this version
 
-| Module | What the system can do after it | Est. weeks | Target |
+- The full roadmap had ~13 weeks of work left. The sprint has ~210 hours, shared with DSA, system design and mocks.
+- **M5 (AI) moves up** so it is built before AI interview rounds start.
+- **Lighter lab mode:** prediction → experiment → result (numbers) → interview version. Multiple rounds and extra experiments only when a result surprises.
+- Anything marked *theory* is learned from reading + the "You'll be able to answer" list, not built.
+
+## Daily shape (~7 h)
+
+| Block | Time | What |
+|---|---|---|
+| DSA | 1 h | 2 mediums, pattern order below; log in `CARDS.md` |
+| Build | 4 h | Card in **Now** |
+| Theory | 1 h | Current module's "You'll be able to answer" list + design exercise |
+| Drill | 0.5–1 h | Say answers out loud; write the lab note's Interview version |
+
+---
+
+## Timeline
+
+| Days | Dates | Module | Outcome |
 |---|---|---|---|
-| M1 Inventory under concurrency | Never oversells, with measured trade-offs | 2 | ~Nov 22 |
-| M2 Orders API & users | Authenticated users place orders from a cart, safely retried | 2 | ~Dec 6 |
-| M3 Checkout & payments | Reserve → pay → confirm, survives slow/failed payments | 2 | ~Dec 20 |
-| M4 Reliable events | Order events reach shipment reliably via outbox + Kafka | 3 | ~Jan 10 |
-| M5 AI order-support assistant | Assistant answers order questions with tools, RAG and evals | 2 | ~Jan 24 |
-| M6 Performance & observability | Measured, cached, traced, load-tested | 2 | ~Feb 7 |
-| M7 Deploy & failure lab | Runs in containers/K8s; survives deliberate outages | 2 | ~Feb 21 |
+| 1–3 | Dec 4–6 | M1 finish | Never oversells; every approach defended with numbers |
+| 4–7 | Dec 7–10 | M2 trimmed | Authenticated users place orders; retries never double-order |
+| 8–16 | Dec 11–19 | **M5 expanded** | Order-support assistant: tools, RAG, product search, evals, guardrails |
+| 17–20 | Dec 20–23 | M4 trimmed | Order events reach shipment reliably via outbox + Kafka |
+| 21–23 | Dec 24–26 | M3 trimmed | Checkout survives slow/failed payments |
+| 24–25 | Dec 27–28 | M6/M7 slim | Cached, one query tuned, whole stack runs with one command |
+| 26–30 | Dec 29–Jan 2 | Interview mode | Mocks, design, stories, resume, portfolio |
+
+**Start applying ~Dec 17 (day 14)**, once M5-05 (eval suite) passes.
 
 ---
 
-## Coverage map — how this closes the baseline gaps
+## M1 — Inventory under concurrency (finish) · Days 1–3
 
-| Area (baseline) | M1 | M2 | M3 | M4 | M5 | M6 | M7 |
-|---|---|---|---|---|---|---|---|
-| Core Java (3) | ● concurrency | ○ records, BigDecimal | ○ enums/state | | ○ CompletableFuture | | ○ JVM in containers |
-| Spring Boot (2) | ● @Transactional | ● security, lifecycle | ○ scheduling | ○ Spring Kafka | ● Spring AI | ○ Micrometer | ○ probes, shutdown |
-| SQL/JPA (2) | ● locking, isolation | ● N+1, fetching | ○ tx boundaries | ○ outbox table | ○ pgvector | ● indexes, EXPLAIN | |
-| Kafka/Backend (2) | | ○ idempotency | ● retries, timeouts | ● Kafka | | ○ caching | |
-| Distributed systems (1) | ○ contention | | ● saga, unknown outcomes | ● delivery, ordering | | ○ capacity | ● failure |
-| System design (2) | ○ flash sale | ○ idempotency svc | ● payments | ● notifications | ○ support agent | ● capacity | ○ incidents |
-| DSA (2) | parallel track — see below |||||||
-| Cloud (1) | | | | | | | ● |
-| AI-native (1) | | | | | ● | | ○ AI failure drills |
+Done: M1-01 oversell, M1-02 atomic update, M1-03 optimistic, M1-04 pessimistic.
 
-● primary ○ secondary
-
----
-
-## M1 — Inventory correctness under concurrency
-
-**Outcome:** stock is always correct under heavy concurrency, and you can defend which approach you chose with numbers.
-
-- [x] M1-01 Oversell with naive read-modify-write (lost updates)
-- [ ] M1-02 Atomic conditional `UPDATE ... WHERE stock >= ?`
-- [ ] M1-03 Optimistic locking: `@Version` + retry; what happens without retry
-- [ ] M1-04 Pessimistic locking: `SELECT ... FOR UPDATE`; provoke a deadlock (two products, opposite order)
 - [ ] M1-05 Isolation levels: `REPEATABLE READ` / `SERIALIZABLE` serialization failures
-- [ ] M1-06 `@Transactional` traps: self-invocation, private methods, checked exceptions, `REQUIRES_NEW`
-- [ ] M1-07 Compare all approaches under load; write the decision (ADR)
+- [ ] M1-06 `@Transactional` traps: self-invocation, private methods, checked exceptions, `REQUIRES_NEW` — one test each
+- [ ] M1-07 Comparison table (correctness, throughput over several rounds, failure behaviour, deadlock risk) + short ADR
 
+*Theory:* deadlock with two products in opposite order (already reasoned).
 **You'll be able to answer:** What is a lost update? How do you prevent overselling? Optimistic vs pessimistic — when each? Why might `@Transactional` silently do nothing?
-**Design exercise:** Flash sale — 50k users, 100 items. Where does the single-row DB approach break, and what replaces it?
-**Exit check:** explain all approaches with your measured numbers, without notes.
+**Design exercise:** Flash sale — 50k users, 100 items.
 
-## M2 — Orders API & users
+## M2 — Orders API & users (trimmed) · Days 4–7
 
-**Outcome:** authenticated users build a cart and place an order; retries never double-order.
+- [ ] M2-01 Users + Spring Security + JWT — *generate the config*, then trace the filter chain for one request
+- [ ] M2-02 Product & cart CRUD — *generate*, review against a checklist
+- [ ] M2-03 `POST /orders` from cart: orders + order_items, price snapshot, `BigDecimal` totals; reuse M1 stock decrement
+- [ ] M2-04 Validation + `ProblemDetail` errors — *generate*
+- [ ] M2-05 `Idempotency-Key` — **hand-written**: unique constraint, concurrent double-submit, response replay
+- [ ] M2-06 `GET /orders` paginated; reproduce and fix N+1
 
-- [ ] M2-01 Users + Spring Security; trace the filter chain for one request
-- [ ] M2-02 Product & cart CRUD — **generate it**, then review it against a checklist
-- [ ] M2-03 `POST /orders` from cart: orders + order_items, price snapshot, `BigDecimal` totals
-- [ ] M2-04 Validation + global errors (`@RestControllerAdvice`, `ProblemDetail`)
-- [ ] M2-05 `Idempotency-Key`: unique constraint, concurrent double-submit, response replay
-- [ ] M2-06 `GET /orders` with pagination; reproduce and fix N+1 (fetch join, entity graph, DTO projection)
-- [ ] M2-07 Request lifecycle: filters vs interceptors vs AOP proxies — prove the order with logs
+*Theory:* filters vs interceptors vs AOP (old M2-07).
+**You'll be able to answer:** How does Spring Security authenticate a request? What's N+1 and how do you find it? How do idempotency keys work?
+**Design exercise:** HLD of an idempotency layer for a public payments API.
 
-**You'll be able to answer:** How does Spring Security authenticate a request? What's N+1 and how do you find it? How do idempotency keys work? Filter vs interceptor?
-**Design exercise:** LLD of the Order domain; HLD of an idempotency layer for a public payments API.
-**Exit check:** walk through a request from socket to SQL and back.
+## M5 — AI order-support assistant (expanded centrepiece) · Days 8–16
 
-## M3 — Checkout & payments
+**Stack:** Spring AI 2.0 (Boot 4.1). Ollama for embeddings + everyday dev; DeepSeek API for multi-step tool calling, LLM-as-judge and the final demo. Provider is a profile switch.
 
-**Outcome:** reserve → pay → confirm works when payment is slow, fails, or times out with unknown result.
+- [ ] M5-01 Spring AI setup with `ollama` and `deepseek` profiles; structured output into Java records — *generate wiring*
+- [ ] M5-02 Tools: `getOrders`, `getOrderStatus`, `cancelOrder` — **user scoping hand-written** (the model never chooses whose data)
+- [ ] M5-03 RAG over return/shipping policy docs: chunking choices, pgvector, answers with citations
+- [ ] M5-04 Semantic product search: hybrid (Postgres full-text + vector, merged with RRF), then reranking; compare result quality
+- [ ] M5-05 **Eval suite as JUnit tests:** 25–30 cases (expected tool / expected answer facts), retrieval recall@k, faithfulness via LLM judge
+- [ ] M5-06 Guardrails: prompt injection via a product description, confirmation before cancel, hallucinated order id
+- [ ] M5-07 Log tokens, cost, latency per request; **run the eval suite on Ollama vs DeepSeek**; ADR on which model where
+- [ ] M5-08 Failures: LLM timeout, malformed structured output → fallback model
+- [ ] M5-09 MCP server exposing the commerce tools
+- [ ] M5-10 SSE streaming + minimal Angular chat UI — *generate the UI*
 
-- [ ] M3-01 Separate order / payment / reservation states; transitions enforced in code, illegal ones tested
-- [ ] M3-02 Reservations with expiry (scheduled job) — what if two instances run it?
-- [ ] M3-03 Fake payment provider with configurable latency and failures
-- [ ] M3-04 Hold a tx across the slow call → observe pool exhaustion; fix by splitting transactions
-- [ ] M3-05 Timeouts, retries with backoff (Resilience4j); why retrying non-idempotent calls is dangerous
-- [ ] M3-06 Compensation: payment fails → release reservation; what if the release fails?
-- [ ] M3-07 Unknown outcome: timeout after the provider charged → reconciliation job
+*Theory:* embeddings & vector indexes (HNSW vs IVF), RAG vs fine-tuning, ReAct, agent memory, single vs multi-agent.
+**You'll be able to answer:** How do you evaluate an LLM feature? Key RAG design decisions? How do you stop an agent taking unauthorized actions? How do you control LLM cost and latency?
+**Design exercises:** Customer-support agent at scale; enterprise RAG over 10M documents; LLM gateway.
+**Exit check:** eval suite passes, one injection attack resisted, Ollama-vs-DeepSeek numbers written down.
 
-**You'll be able to answer:** How do you handle a payment timeout? What's a saga, and why not 2PC? How would you diagnose connection-pool exhaustion?
-**Design exercise:** Design a payment system (HLD).
-**Exit check:** for every failure point in checkout, say what state the system ends in and how it recovers.
+## M4 — Reliable events (trimmed) · Days 17–20
 
-## M4 — Reliable events
-
-**Outcome:** order events reliably reach a shipment consumer; duplicates and failures are harmless.
-
-- [ ] M4-01 Reproduce the dual-write problem (DB committed, event lost)
+- [ ] M4-01 Reproduce the dual-write problem
 - [ ] M4-02 Transactional outbox + poller
-- [ ] M4-03 Kafka in Docker Compose; topics, partitions, keys; publish `OrderPlaced` keyed by orderId
-- [ ] M4-04 Shipment consumer; run 2 instances, observe partition assignment and rebalancing
-- [ ] M4-05 Duplicates: kill consumer before offset commit; idempotent consumer (`processed_events`)
-- [ ] M4-06 Ordering: key by the wrong field and show what breaks
-- [ ] M4-07 Retries, dead-letter topic, poison messages
-- [ ] M4-08 ADR: was Kafka justified here?
+- [ ] M4-03 Kafka in Docker Compose; `OrderPlaced` keyed by orderId
+- [ ] M4-04 Shipment consumer, 2 instances: observe partition assignment/rebalancing (short)
+- [ ] M4-05 Duplicates: kill consumer before offset commit → idempotent consumer (`processed_events`)
+- [ ] M4-06 Retries, dead-letter topic, poison message
 
-**You'll be able to answer:** Is exactly-once real? What ordering does Kafka guarantee? Outbox vs CDC? What is consumer lag and what causes it?
-**Design exercise:** Design a notification system.
-**Exit check:** kill any component mid-flow and predict correctly what happens.
+*Theory:* ordering when keyed wrong, outbox vs CDC, exactly-once, consumer lag. One-paragraph ADR: was Kafka justified?
+**Design exercise:** Notification system.
 
-## M5 — AI order-support assistant
+## M3 — Checkout & payments (trimmed) · Days 21–23
 
-**Outcome:** "Where is my order?" / "Cancel my last order" handled by an assistant that uses your APIs, is evaluated, and can't be tricked into acting for another user.
+- [ ] M3-01 Order/payment states; transitions enforced in code, illegal ones tested
+- [ ] M3-02 Fake payment provider with configurable latency and failures — *generate*
+- [ ] M3-03 Hold a tx across the slow call → observe pool exhaustion → split transactions
+- [ ] M3-04 Timeouts + retry with backoff (Resilience4j); why retrying non-idempotent calls is dangerous
+- [ ] M3-05 Compensation: payment fails → release stock
 
-- [ ] M5-01 Spring AI setup; structured output into Java records
-- [ ] M5-02 Tool calling: getOrders, getOrderStatus, cancelOrder — scoped to the current user
-- [ ] M5-03 RAG over return/shipping policies with pgvector
-- [ ] M5-04 Eval set (20–30 cases: expected answer/tool) run as a test
-- [ ] M5-05 Guardrails: prompt injection via product description; confirmation before cancel
-- [ ] M5-06 Log tokens, cost and latency per request; compare models
-- [ ] M5-07 Failures: LLM timeout, malformed output, hallucinated order id
+*Theory:* saga vs 2PC, reservation expiry with two instances, unknown outcome + reconciliation.
+**Design exercise:** Payment system (HLD).
 
-**You'll be able to answer:** How do you evaluate an LLM feature? Key RAG design decisions? How do you stop an agent taking unauthorized actions?
-**Design exercise:** Customer-support agent at scale.
-**Exit check:** eval suite passes, and you can show one injection attack it resists.
+## M6/M7 — Performance & deploy (slim) · Days 24–25
 
-## M6 — Performance & observability
+- [ ] M6-01 Redis cache-aside for catalog; invalidation; stampede
+- [ ] M6-02 `EXPLAIN ANALYZE` one slow query; fix with an index (composite column order)
+- [ ] M7-01 Multi-stage Dockerfile + full `docker-compose` (app, Postgres/pgvector, Kafka, Redis); README with architecture diagram
 
-**Outcome:** you know the system's limits from measurement, not guesses.
+*Theory:* k6 + p99, Micrometer/OpenTelemetry, K8s probes and rolling deploys, AWS mapping.
 
-- [ ] M6-01 Seed realistic volumes (products, orders)
-- [ ] M6-02 Load test (k6) catalog + checkout; baseline p50/p95/p99
-- [ ] M6-03 `EXPLAIN ANALYZE`, indexes, composite index column order
-- [ ] M6-04 Redis cache-aside for catalog; invalidation; cache stampede
-- [ ] M6-05 Metrics (Micrometer → Prometheus/Grafana) and tracing (OpenTelemetry) across Kafka
-- [ ] M6-06 Back-of-envelope capacity estimate first, then compare with measured
+## Interview mode · Days 26–30
 
-**You'll be able to answer:** A query got slow — how do you debug it? Cache invalidation strategies? Why p99 matters more than average?
-**Design exercise:** Capacity-plan the platform for 10x traffic.
-**Exit check:** find and fix one real bottleneck using only dashboards and traces.
-
-## M7 — Deploy & failure lab
-
-**Outcome:** runs in containers on Kubernetes; you've broken it on purpose and written it up.
-
-- [ ] M7-01 Multi-stage Dockerfile; JVM memory inside containers
-- [ ] M7-02 Kubernetes locally (kind/k3s, or the spare machine): deployments, services, config
-- [ ] M7-03 Probes, graceful shutdown, 2 replicas — revisit M3-02 (scheduled job running twice)
-- [ ] M7-04 Map the deployment to AWS (VPC, subnets, ALB, RDS, MSK) as a design doc; deploy optionally
-- [ ] M7-05 Failure drills: kill Postgres / Kafka / Redis, slow the DB, break retrieval — incident reports in Problem → Impact → Root Cause → Options → Recommendation format
-
-**You'll be able to answer:** How does traffic reach a pod? What happens during a rolling deploy? Walk me through an incident you handled.
-**Exit check:** three written incident reports.
+- [ ] Mocks: 1 system design, 1 AI/LLM, 1 Java/Spring deep dive
+- [ ] HLD practice: checkout at scale, notification, rate limiter, support agent, enterprise RAG
+- [ ] LLD: 3 timed 90-min machine-coding runs
+- [ ] 8 STAR stories: Ruby→Java migration, Java 25/Boot 4 upgrade, Keycloak RBAC, mentoring, conflict, failure, estimation, a production issue
+- [ ] Angular refresh: signals, change detection, standalone components, RxJS operators (2 sessions)
+- [ ] Resume Projects section final pass; portfolio page linking this repo
 
 ---
 
-## Parallel tracks (every week)
+## DSA track — ~48 mediums
 
-- **DSA — 3 problems/week.** Pattern order: arrays/hashing → two pointers → sliding window → stack → binary search → intervals → linked list → trees → graphs (BFS/DFS) → heaps → backtracking → DP (1D, then 2D). Roughly two patterns per module.
-- **System design — 1 exercise per module** (listed above). Do it after the module so you design from experience.
-- **Concept notes — Notion.** One note per new concept a card exposes.
+Most-asked patterns only, in order: arrays/hashing → two pointers → sliding window → stack → binary search → linked list → trees (BFS/DFS) → heaps/top-k → intervals → graphs (BFS/DFS, topological sort) → 1D DP. Backtracking and 2D DP: light pass at most. Pick from the medium tier of Blind 75 / NeetCode 150.
+
+## Resume checkpoints (only what exists)
+
+| After | Add to Projects |
+|---|---|
+| M1 | Concurrency lab: oversell reproduced (79–83 units), fixed three ways, measured |
+| M2 | Idempotent order API |
+| M5-05 | RAG + hybrid product search with an eval suite (start applying) |
+| M5 done | Order-support agent: user-scoped tools, guardrails, MCP, model comparison numbers |
+| M4/M3 | Outbox + Kafka; payment failure handling |
 
 ## Rules
 
-1. One module at a time. Finish its exit check; don't polish beyond it.
-2. Bored by a card? Cut or generate it. Don't cut the module.
-3. CRUD is generated; invariants, concurrency and failure handling are hand-written.
-4. Missed days or weeks: resume at the parking note. Shift dates, never restart.
+1. One module at a time; meet its exit check, don't polish past it.
+2. Hand-write invariants, concurrency, idempotency, tool scoping and guardrails. Generate plumbing.
+3. Slipped a day? Resume at the parking note and drop a *theory* item, never an M5 card.
+4. Every card ends with an Interview version (3–4 sentences you can say without notes).
