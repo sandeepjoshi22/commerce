@@ -43,7 +43,7 @@ Session 2026-12-07 (Day 3 of the sprint; ramp-up, 2–3 h/day). M1-05 and M1-06 
 
 **Working agreements from this session:** theory first, in plain language with diagrams, before any predictions. Suggested split from M1-07 on: I write the service-side method and say what the test must prove; Claude writes fiddly harness plumbing. DSA is tracked in Notion, not here.
 
-**Everything is committed and pushed** (`main` matches `origin/main` at `faa1ec4`), except this parking note update. M1-06 added `TransactionalTrapsTest`, `TrapService`, `TrapAuditService` (all test-only, with a test-only `trap_log` table) and `docs/labs/04-transactional-traps.md`.
+**Everything up to `390841b` is committed and pushed**; only this last parking note edit is not. Lab notes 01–03 were touched up on 2026-12-07 (Interview versions added to 01 and 02, stale lines fixed). Two small things are left for me inside Prediction sections: Lab 03's "Predictions" is plain text and should be a `## Prediction` heading, and Lab 04 trap 3 still has an unanswered `rollbackFor` scaffold prompt. M1-06 added `TransactionalTrapsTest`, `TrapService`, `TrapAuditService` (all test-only, with a test-only `trap_log` table) and `docs/labs/04-transactional-traps.md`.
 
 **State to know:** `@Version` is on `Product`. In `OversellTest` only the two atomic rows are active. The eight isolation rows are commented out and need `@Version` off to reproduce the M1-05 numbers. The optimistic and pessimistic rows are also commented out.
 
