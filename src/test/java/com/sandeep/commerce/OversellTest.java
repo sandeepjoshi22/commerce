@@ -69,17 +69,19 @@ class OversellTest {
            // "optimistic,  100, 10",
             //"pessimistic,  10, 1",
            // "pessimistic, 100, 1",
-            //"atomic,       10, 1",   // M1-02: single conditional UPDATE, no retry
-            //"atomic,      100, 1",
+            "atomic,       10, 1",   // M1-02: single conditional UPDATE, no retry
+            "atomic,      100, 1",
             // M1-05: naive read-modify-write at each isolation level. maxAttempts=1 means no retry.
-            "readUncommitted,  10, 1",
-            "readUncommitted, 100, 1",
-            "readCommitted,    10, 1",
-            "readCommitted,   100, 1",
-            "repeatableRead,   10, 1",
-            "repeatableRead,  100, 1",
-            "serializable,     10, 1",
-            "serializable,    100, 1",
+            // Disabled on purpose: re-enable only with @Version commented out on Product. With it on, these
+            // rows measure optimistic locking, not the isolation level. See docs/labs/03-isolation-levels.md.
+//            "readUncommitted,  10, 1",
+//            "readUncommitted, 100, 1",
+//            "readCommitted,    10, 1",
+//            "readCommitted,   100, 1",
+//            "repeatableRead,   10, 1",
+//            "repeatableRead,  100, 1",
+//            "serializable,     10, 1",
+//            "serializable,    100, 1",
     })
     void doesNotOversellUnderConcurrency(String strategy, int threads, int maxAttempts) throws Exception {
         // A typo in a row would otherwise fall through to the optimistic branch and look like a real result.
