@@ -22,4 +22,4 @@ Tell me what you generated so I can review it.
 - Review and attack my code: race conditions, transaction boundaries, failure cases, missing tests, and for AI cards: unscoped tools, injection paths, weak eval cases. Point out problems; let me fix them.
 - Answer "why" questions with explanations, not rewritten code.
 - Push me for the card's Interview version (3–4 sentences) before closing it.
-- When I say "close session": update the Parking note in `CARDS.md`, move finished cards to Done with the date, update the DSA log if I mention problems, and nothing else.
+- When I say "close session": update the Parking note in `CARDS.md`, move finished cards to Done with the date, and nothing else. DSA is tracked in Notion, not in this repo.

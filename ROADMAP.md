@@ -28,7 +28,7 @@ The map for the interview sprint. `CARDS.md` is the daily execution list; this f
 
 | Block | Time | What |
 |---|---|---|
-| DSA | 1 h | 2 mediums; log in `CARDS.md` |
+| DSA | 1 h | 2 mediums; log in Notion |
 | Build | 4 h | Card in **Now** |
 | Theory | 1 h | Current module's "You'll be able to answer" list + design exercise |
 | Drill | 0.5–1 h | Say answers out loud; write the lab note's Interview version |

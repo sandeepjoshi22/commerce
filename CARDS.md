@@ -44,20 +44,6 @@ Session 2026-12-07 (Day 3 of the sprint; ramp-up, 2–3 h/day). M1-05 and M1-06 
 
 **Open items:** M1-06 did not measure the two connections held during `REQUIRES_NEW` (needs `pg_backend_pid()`; pool exhaustion is M3), and its private-method test cannot be told apart from self-invocation. M1-02 speed comparison needs several rounds in one run (M1-07); the `clearAutomatically` stale-read effect is reasoned, not tested; retry on `40001` not run (cut); nothing proves the Serializable setting is applied (one row cannot tell it from Repeatable Read); review nits left: three copied retry loops in `RetryingOrderPlacer`, its stale Javadoc, no quantity check in `readCheckAndDecrement` or `placeOrder`. Study notes are in Notion under Commerce Platform (isolation levels note, merged 2026-12-07; `@Transactional` traps note, written 2026-12-07 before the experiment, lab results not yet added).
 
-## DSA log (target ~50 by Jan 3: 1/day in ramp-up, 2 mediums/day after)
-| Dates | Target | Done | Patterns |
-|---|---|---|---|
-| 2026-10-26 | — | 0 | |
-| Dec 5–14 (ramp-up) | 10 | | arrays/hashing, two pointers, sliding window |
-| Dec 15–21 | 14 | | stack, binary search, linked list |
-| Dec 22–28 | 14 | | trees (BFS/DFS), heaps/top-k, intervals |
-| Dec 29–Jan 3 | 12 | | graphs (BFS/DFS, topo sort), 1D DP, revision |
-
-Per problem, one line: `name — pattern — the insight that cracked it`.
-
-| Date | Problem | Pattern | Insight |
-|---|---|---|---|
-
 ---
 
 ## Lab note template (`docs/labs/NN-name.md`)
