@@ -2,6 +2,7 @@ package com.sandeep.commerce.inventory;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.NoSuchElementException;
@@ -18,7 +19,7 @@ public class InventoryService {
                 .orElseThrow();
 
         if(product.getStock() < qty) {
-            throw new IllegalArgumentException("Out of stock");
+            throw new OutOfStockException(productId, qty);
         }
 
         product.updateStock(product.getStock() - qty);
@@ -30,7 +31,7 @@ public class InventoryService {
                 .orElseThrow();
 
         if(product.getStock() < qty) {
-            throw new IllegalArgumentException("Out of stock");
+            throw new OutOfStockException(productId, qty);
         }
 
         product.updateStock(product.getStock() - qty);
@@ -48,7 +49,40 @@ public class InventoryService {
             if(!productRepository.existsById(productId)){
                 throw new NoSuchElementException("Product not found: " + productId);
             }
-            throw new IllegalArgumentException("Out of stock");
+            throw new OutOfStockException(productId, qty);
         }
+    }
+
+
+    private void readCheckAndDecrement(Long productId, int qty){
+        Product product = productRepository.findById(productId)
+                .orElseThrow();
+
+        if(product.getStock() < qty) {
+            throw new OutOfStockException(productId, qty);
+        }
+
+        product.updateStock(product.getStock() - qty);
+    }
+
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void placeOrderReadCommitted(Long productId, int qty){
+        readCheckAndDecrement(productId, qty);
+    }
+
+    @Transactional(isolation = Isolation.READ_UNCOMMITTED)
+    public void placeOrderReadUncommitted(Long productId, int qty){
+        readCheckAndDecrement(productId, qty);
+    }
+
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    public void placeOrderRepeatableRead(Long productId, int qty){
+        readCheckAndDecrement(productId, qty);
+    }
+
+    @Transactional(isolation = Isolation.SERIALIZABLE)
+    public void placeOrderSerializable(Long productId, int qty){
+        readCheckAndDecrement(productId, qty);
     }
 }

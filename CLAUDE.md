@@ -1,6 +1,6 @@
 # Commerce Lab — instructions for Claude Code
 
-This is a learning lab, not a product. The owner is building engineering depth by hand, currently in a 30-day interview sprint (Dec 4, 2026 → Jan 2, 2027).
+This is a learning lab, not a product. The owner is building engineering depth by hand, currently in a 30-day interview sprint (Dec 5, 2026 → Jan 3, 2027; Days 1–10 are a 2–3 h/day ramp-up, so keep sessions focused on the card in Now).
 
 ## Always
 - Read `CARDS.md` first. Work only on the card in **Now** unless told otherwise. `ROADMAP.md` holds the sprint plan; `docs/ROADMAP-full.md` holds the original full roadmap.

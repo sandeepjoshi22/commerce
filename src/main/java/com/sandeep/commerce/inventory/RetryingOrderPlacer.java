@@ -1,6 +1,7 @@
 package com.sandeep.commerce.inventory;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +31,35 @@ public class RetryingOrderPlacer {
                 inventoryService.placeOrder(productId, qty);
                 return attempt;
             } catch (ObjectOptimisticLockingFailureException e) {
+                if (attempt >= maxAttempts) {
+                    throw e;
+                }
+                backOff();
+            }
+        }
+    }
+
+
+    public int placeOrderRepeatableRead(Long productId, int qty) {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                inventoryService.placeOrderRepeatableRead(productId, qty);
+                return attempt;
+            } catch (CannotAcquireLockException e) {
+                if (attempt >= maxAttempts) {
+                    throw e;
+                }
+                backOff();
+            }
+        }
+    }
+
+    public int placeOrderSerializable(Long productId, int qty) {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                inventoryService.placeOrderSerializable(productId, qty);
+                return attempt;
+            } catch (CannotAcquireLockException e) {
                 if (attempt >= maxAttempts) {
                     throw e;
                 }

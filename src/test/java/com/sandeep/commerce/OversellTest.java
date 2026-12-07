@@ -16,7 +16,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import java.sql.SQLException;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -47,6 +49,11 @@ class OversellTest {
 
     private static final long PRODUCT_ID = 1L;
     private static final int INITIAL_STOCK = 10;
+    private static final Set<String> KNOWN_STRATEGIES = Set.of(
+            "optimistic", "pessimistic", "atomic",
+            "readUncommitted", "readCommitted", "repeatableRead", "serializable");
+    /** Levels where Postgres lets the second writer overwrite, so oversell is the expected outcome. */
+    private static final Set<String> LOST_UPDATE_EXPECTED = Set.of("readUncommitted", "readCommitted");
 
     @BeforeEach
     void resetStock() {
@@ -62,10 +69,21 @@ class OversellTest {
            // "optimistic,  100, 10",
             //"pessimistic,  10, 1",
            // "pessimistic, 100, 1",
-            "atomic,       10, 1",   // M1-02: single conditional UPDATE, no retry
-            "atomic,      100, 1",
+            //"atomic,       10, 1",   // M1-02: single conditional UPDATE, no retry
+            //"atomic,      100, 1",
+            // M1-05: naive read-modify-write at each isolation level. maxAttempts=1 means no retry.
+            "readUncommitted,  10, 1",
+            "readUncommitted, 100, 1",
+            "readCommitted,    10, 1",
+            "readCommitted,   100, 1",
+            "repeatableRead,   10, 1",
+            "repeatableRead,  100, 1",
+            "serializable,     10, 1",
+            "serializable,    100, 1",
     })
     void doesNotOversellUnderConcurrency(String strategy, int threads, int maxAttempts) throws Exception {
+        // A typo in a row would otherwise fall through to the optimistic branch and look like a real result.
+        assertTrue(KNOWN_STRATEGIES.contains(strategy), "unknown strategy: " + strategy);
         RetryingOrderPlacer orderPlacer = new RetryingOrderPlacer(inventoryService, maxAttempts);
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch ready = new CountDownLatch(threads);
@@ -80,19 +98,33 @@ class OversellTest {
                 ready.countDown();
                 start.await();
                 try {
-                    if (strategy.equals("pessimistic")) {
-                        inventoryService.placeOrderWithLock(PRODUCT_ID, 1);
-                        attempts.incrementAndGet();
-                    } else if (strategy.equals("atomic")) {
-                        // TODO(M1-02): you write InventoryService.placeOrderAtomic(Long, int);
-                        inventoryService.placeOrderAtomic(PRODUCT_ID, 1);
-                        attempts.incrementAndGet();
-                    } else {
-                        attempts.addAndGet(orderPlacer.placeOrder(PRODUCT_ID, 1));
+                    switch (strategy) {
+                        case "pessimistic" -> {
+                            inventoryService.placeOrderWithLock(PRODUCT_ID, 1);
+                            attempts.incrementAndGet();
+                        }
+                        case "atomic" -> {
+                            // TODO(M1-02): you write InventoryService.placeOrderAtomic(Long, int);
+                            inventoryService.placeOrderAtomic(PRODUCT_ID, 1);
+                            attempts.incrementAndGet();
+                        }
+                        case "readUncommitted" -> {
+                            inventoryService.placeOrderReadUncommitted(PRODUCT_ID, 1);
+                            attempts.incrementAndGet();
+                        }
+                        case "readCommitted" -> {
+                            inventoryService.placeOrderReadCommitted(PRODUCT_ID, 1);
+                            attempts.incrementAndGet();
+                        }
+                        case "repeatableRead" ->
+                            // Goes through the retry wrapper; with maxAttempts=1 it is a single plain call.
+                                attempts.addAndGet(orderPlacer.placeOrderRepeatableRead(PRODUCT_ID, 1));
+                        case "serializable" -> attempts.addAndGet(orderPlacer.placeOrderSerializable(PRODUCT_ID, 1));
+                        default -> attempts.addAndGet(orderPlacer.placeOrder(PRODUCT_ID, 1));
                     }
                     successes.incrementAndGet();
                 } catch (Exception e) {
-                    failures.computeIfAbsent(e.getClass().getSimpleName(), k -> new LongAdder()).increment();
+                    failures.computeIfAbsent(failureKey(e), k -> new LongAdder()).increment();
                 }
                 return null;
             });
@@ -116,7 +148,24 @@ class OversellTest {
                 attempts.get(), elapsedMs, new TreeMap<>(failures));
 
         assertTrue(finalStock >= 0, "stock went negative: " + finalStock);
-        assertEquals(INITIAL_STOCK, sold + finalStock,
-                "sold + finalStock must equal initial stock; oversold by " + oversold);
+        if (LOST_UPDATE_EXPECTED.contains(strategy)) {
+            // M1-05: these levels do not stop the lost update, so oversell is the expected result, not a
+            // test failure. Read the oversold number from the printed line. Only "undersold" would be a bug.
+            assertTrue(oversold >= 0, "sold + finalStock fell below initial stock: " + oversold);
+        } else {
+            assertEquals(INITIAL_STOCK, sold + finalStock,
+                    "sold + finalStock must equal initial stock; oversold by " + oversold);
+        }
+    }
+
+    /** Exception class, plus the database SQLState when there is one (40001 = serialization failure). */
+    private static String failureKey(Throwable e) {
+        Throwable t = e;
+        for (int depth = 0; t != null && depth < 20; depth++, t = t.getCause()) {
+            if (t instanceof SQLException sql && sql.getSQLState() != null) {
+                return e.getClass().getSimpleName() + "[" + sql.getSQLState() + "]";
+            }
+        }
+        return e.getClass().getSimpleName();
     }
 }
