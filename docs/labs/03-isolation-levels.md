@@ -37,7 +37,7 @@ Same setup as [Lab 01](01-oversell.md) and [Lab 02](02-fixing-oversell.md): prod
 - No retry: every row uses `maxAttempts = 1`. Repeatable Read and Serializable go through `RetryingOrderPlacer`, which with one attempt is a single plain call.
 - Failures are counted by exception class plus the database SQLState.
 
-> Run with `./gradlew test --tests OversellTest --rerun -i`.
+> Run with `./gradlew test --tests OversellTest --rerun -i`. To reproduce these numbers, first uncomment the eight isolation rows in `OversellTest` and comment out `@Version` on `Product`. Both are back at their safe defaults now (rows commented out, `@Version` on), so a plain run only exercises the atomic rows.
 
 ## Result (numbers)
 

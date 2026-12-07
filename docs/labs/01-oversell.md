@@ -143,7 +143,7 @@ spring:
 
 **Lesson:** limiting concurrency changes *how much* you oversell, not *whether* you oversell. Two overlapping transactions are enough. A smaller pool is a throughput setting, not a correctness tool.
 
-**Side lesson:** always confirm a config change actually applied before drawing conclusions from it. Also, a `src/test/resources/application.yml` *replaces* the one in `src/main/resources` during tests, so settings like `ddl-auto: validate` are lost unless copied over.
+**Side lesson:** always confirm a config change actually applied before drawing conclusions from it. Also, a `src/test/resources/application.yml` *replaces* the one in `src/main/resources` during tests, so settings like `ddl-auto: validate` are lost unless copied over. (The project has since moved to `src/test/resources/application-test.yml` with `@ActiveProfiles("test")`, which is loaded on top of the main file instead of replacing it.)
 
 ## Summary of lessons
 
@@ -155,9 +155,13 @@ spring:
 6. **Reducing concurrency is not a fix.** Even 2 parallel transactions oversell.
 7. **Verify your experiment setup.** A config that silently does nothing produces confident, wrong conclusions.
 
-## Next: fixes to try
+## Interview version (3–4 sentences)
 
-Each one should make `successes + finalStock == 10` hold on every run.
+A lost update happens when two transactions read the same value, each compute a new value in application code, and the second write overwrites the first. Both think they succeeded, but only one change survives. I reproduced it with a naive read-modify-write stock decrement: 100 threads released together by a `CountDownLatch` against a stock of 10. 89–93 orders "succeeded" and final stock still showed 0, so 79–83 units were sold that never existed.
+
+## The fixes (done in Lab 02)
+
+All three were built and measured in [Lab 02](02-fixing-oversell.md). Each one makes `successes + finalStock == 10` hold on every run.
 
 | Approach | How | Trade-off |
 |---|---|---|

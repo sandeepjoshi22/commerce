@@ -120,7 +120,7 @@ These were not run, to keep the codebase simple. The answers come from how the l
 5. yes, version check does fire for operations that are not part of current  atomic update and if the version is not update,the stale value can be picked
 6. we can use findbyid only if placeOrderAtomic returns 0 result which means there is no record to update, not sure how to differentiate out of stock and no product found in this case as both will return 0 result.
 
-### Prediction review (written before running; the Predictions above are left as originally written)
+### Prediction review (written before running, with the measured result added to row 4 afterwards; the Predictions above are left as originally written)
 
 | # | What I predicted | What is actually correct | Verdict |
 |---|---|---|---|
@@ -130,6 +130,7 @@ These were not run, to keep the codebase simple. The answers come from how the l
 | 4 | Faster than pessimistic because there are "no round trips" and no explicit lock | Likely a bit faster, but for a different reason. Lock duration: pessimistic locks at the start of the transaction, atomic locks only at the UPDATE statement, so the lock is held for less time. "No round trips" was wrong for the first draft (`findById` + UPDATE = 2 statements, same as pessimistic); it is true now that the existence check only runs when 0 rows are updated. At tens of ms the difference may be noise. **Result: not supported**, atomic was slower in the one run (see Results) | Wrong on the measured outcome; the lock-duration reasoning is untested |
 | 5 | The version check fires for operations outside the atomic update, and a stale value can be picked if the version isn't updated | The check does **not** fire on the atomic path: `@Version` checking is Hibernate adding `AND version = ?` to its own entity UPDATE, and a bulk JPQL update bypasses it. `version=version+1` is there for *other* writers: an entity-path transaction that loaded version N would otherwise still match `version = N` after the atomic update and overwrite its stock change (a lost update) | Mixed up: the stale-value risk is real, but the check does not fire here |
 | 6 | Use `findById` only when the update returns 0; unsure how to tell out of stock from no product | Correct approach: on 0 rows, check existence (`existsById`). If the product is missing, throw not-found; otherwise it is out of stock. Happy path stays one statement. A delete between the two statements is a footnote for this lab | Right, and now implemented |
+
 ### Change
 
 - `ProductRepository.placeOrderAtomic`, a bulk update:
@@ -141,7 +142,7 @@ These were not run, to keep the codebase simple. The answers come from how the l
   The stock check and the decrement are one SQL statement. No `Product` is loaded, so the read-modify-write gap from Lab 01 does not exist.
 - `InventoryService.placeOrderAtomic` is `@Transactional`, rejects `qty <= 0`, and checks the number of rows updated:
   - `1` means the order succeeded.
-  - `0` means either no such product or not enough stock. Only then does it call `existsById` to tell them apart: `NoSuchElementException` if the product is missing, `IllegalArgumentException("Out of stock")` otherwise. The happy path is a single statement.
+  - `0` means either no such product or not enough stock. Only then does it call `existsById` to tell them apart: `NoSuchElementException` if the product is missing, `OutOfStockException` otherwise. The happy path is a single statement. (When this lab ran, out of stock was an `IllegalArgumentException("Out of stock")`; M1-05 replaced it with `OutOfStockException` so "sold out" and conflicts could be counted separately.)
 - No retry wrapper and no explicit lock.
 
 ### Results (one run per case)
@@ -153,7 +154,7 @@ These were not run, to keep the codebase simple. The answers come from how the l
 
 \* This case ran first, so its time includes JVM and connection-pool warm-up.
 
-**The times are not conclusive.** One round, one warm-up case, and tens of milliseconds. In this run atomic was slower than the pessimistic numbers from Step 2 (61-72 ms and 91-107 ms), so prediction 4 was not supported. The cause is not known. Candidates: warm-up, the extra `existsById` and exception cost for each of the 90 losers, and plain noise. The comparison needs several rounds in one run before it can be trusted.
+**The times are not conclusive.** One round, one warm-up case, and tens of milliseconds. In this run atomic was slower than the pessimistic numbers from Step 2 (61-72 ms and 91-107 ms), so prediction 4 was not supported. The cause is not known. Candidates: warm-up, the extra `existsById` and exception cost for each of the 90 losers, and plain noise. The comparison needs several rounds in one run before it can be trusted. That run was planned for M1-07 and cut on 2026-12-07 (laptop timings against a Testcontainers database are too noisy to defend), so the speed question stays inconclusive.
 
 ### What happened
 
@@ -189,4 +190,14 @@ These were not run, to keep the codebase simple. The answers come from how the l
 | Pessimistic (`FOR UPDATE`) | Yes | Honest | No | Hot row, logic between read and write |
 | Atomic conditional update | Yes | Honest | No | Single-row check and decrement |
 
-The final comparison and decision are for M1-07, with throughput measured over several rounds.
+The final comparison and decision are for M1-07, made from the correctness and failure-behaviour numbers in Labs 01–03. The multi-round throughput measurement was cut.
+
+## Interview version (3–4 sentences each)
+
+**Optimistic vs pessimistic locking: when would you use each? (M1-03, M1-04)**
+
+Optimistic locking assumes conflicts are rare: no lock while working, a version check at write time, and you pay on conflict with a retry. Pessimistic locking assumes conflicts are common: take the row lock up front and make other writers wait. I measured both: on a hot row with 10 buyers, optimistic without retry sold only 1–2 units and needed 24–26 attempts for 10 sales with retries; pessimistic sold all 10 with no retry code. So: `@Version` for ordinary entities edited rarely at once, locking or an atomic update for hot rows.
+
+**How do you prevent overselling inventory under concurrent orders? (M1-02)**
+
+I built and measured three fixes. Atomic conditional update: `UPDATE product SET stock = stock - :qty WHERE id = :id AND stock >= :qty`, and treat 0 rows updated as out of stock; it is one statement, with no read-modify-write gap and no lock or retry code. Pessimistic locking (`SELECT ... FOR UPDATE`) when there's logic between read and write on a hot row. Optimistic locking (`@Version` + retry) when conflicts are rare. For a single inventory counter I'd pick the atomic update.
