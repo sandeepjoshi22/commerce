@@ -11,7 +11,7 @@ Single source of truth for what's done and what's next. Lives in the repo, updat
 - Missed days: resume from the parking note. Drop a *theory* item, never an M5 card.
 
 ## Now
-- [ ] **M1-07 Compare all approaches + ADR** — several rounds in one run (closes the M1-02 speed question), comparison table, short ADR. Then flash-sale design exercise.
+- [ ] **M1-07 Compare all approaches + ADR** (trimmed, ~45 min) — comparison table (correctness, failure behaviour, deadlock risk) built from the Lab 01–03 numbers, plus a short ADR on which approach to use for the stock counter. No new benchmark.
 
 ## Next — M1 finish (Days 1–4, ramp-up)
 - (none: M1-07 is the last M1 card. M2 follows once the M1 exit check passes.)
@@ -34,7 +34,7 @@ Single source of truth for what's done and what's next. Lives in the repo, updat
 - [x] **M1-06 @Transactional traps** — five traps plus two controls in `TransactionalTrapsTest`, 10 tests. Self-invocation and private: no transaction, row stays (autocommit). Package-private: transactional. Checked exception commits unless `rollbackFor`. `REQUIRES_NEW` on another bean: audit survives the outer rollback (different transaction ids); on the same bean it is ignored. Swallowed inner `REQUIRED` exception: `UnexpectedRollbackException`, everything rolled back. Trap code and lab note written by Claude Code on request, not by hand. → `docs/labs/04-transactional-traps.md` (2026-12-07)
 
 ## Parking note
-Session 2026-12-07 (Day 3 of the sprint; ramp-up, 2–3 h/day). M1-05 and M1-06 both closed today. M1 finish (planned Days 1–4) has one card left. Old roadmap is in `docs/ROADMAP-full.md`. Next: M1-07 compare all approaches + ADR.
+Session 2026-12-07 (Day 3 of the sprint; ramp-up, 2–3 h/day). M1-05 and M1-06 both closed today. M1 finish (planned Days 1–4) has one card left. Old roadmap is in `docs/ROADMAP-full.md`. Next: M1-07 compare all approaches + ADR, trimmed on 2026-12-07 to the table and the ADR. The multi-round throughput benchmark was cut (laptop timings are too noisy to defend) and the flash-sale design exercise moved to Interview mode (Days 25–30).
 
 **Before starting M1-07 (15 min):** M1-06 was understood by reading, not by writing. Rewrite trap 1 and its control from a blank file without looking, and for each other trap say what the test would show if the trap did not exist. If trap 1 is a struggle, do the same for trap 4. Suggested split from M1-07 on: I write the service-side method and say what the test must prove; Claude writes fiddly harness plumbing.
 
@@ -42,7 +42,7 @@ Session 2026-12-07 (Day 3 of the sprint; ramp-up, 2–3 h/day). M1-05 and M1-06 
 
 **State to know:** `@Version` is on `Product`. In `OversellTest` only the two atomic rows are active. The eight isolation rows are commented out and need `@Version` off to reproduce the M1-05 numbers. The optimistic and pessimistic rows are also commented out.
 
-**Open items:** M1-06 did not measure the two connections held during `REQUIRES_NEW` (needs `pg_backend_pid()`; pool exhaustion is M3), and its private-method test cannot be told apart from self-invocation. M1-02 speed comparison needs several rounds in one run (M1-07); the `clearAutomatically` stale-read effect is reasoned, not tested; retry on `40001` not run (cut); nothing proves the Serializable setting is applied (one row cannot tell it from Repeatable Read); review nits left: three copied retry loops in `RetryingOrderPlacer`, its stale Javadoc, no quantity check in `readCheckAndDecrement` or `placeOrder`. Study notes are in Notion under Commerce Platform (isolation levels note, merged 2026-12-07; `@Transactional` traps note, written 2026-12-07 before the experiment, lab results not yet added).
+**Open items:** M1-06 did not measure the two connections held during `REQUIRES_NEW` (needs `pg_backend_pid()`; pool exhaustion is M3), and its private-method test cannot be told apart from self-invocation. M1-02 speed comparison stays inconclusive (one round, warm-up; the multi-round run was cut from M1-07); the `clearAutomatically` stale-read effect is reasoned, not tested; retry on `40001` not run (cut); nothing proves the Serializable setting is applied (one row cannot tell it from Repeatable Read); review nits left: three copied retry loops in `RetryingOrderPlacer`, its stale Javadoc, no quantity check in `readCheckAndDecrement` or `placeOrder`. Study notes are in Notion under Commerce Platform (isolation levels note, merged 2026-12-07; `@Transactional` traps note, updated with the lab results 2026-12-07). The Interview Q&A Bank entries for M1-05 and M1-06 are filled in.
 
 ---
 

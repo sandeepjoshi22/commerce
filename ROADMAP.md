@@ -60,13 +60,13 @@ Done: M1-01 oversell, M1-02 atomic update, M1-03 optimistic, M1-04 pessimistic.
 
 - [ ] M1-05 Isolation levels: `REPEATABLE READ` / `SERIALIZABLE` serialization failures
 - [ ] M1-06 `@Transactional` traps: self-invocation, private methods, checked exceptions, `REQUIRES_NEW` — one test each
-- [ ] M1-07 Comparison table (correctness, throughput over several rounds, failure behaviour, deadlock risk) + short ADR
+- [ ] M1-07 Comparison table (correctness, failure behaviour, deadlock risk) from the existing lab numbers + short ADR
 
-*Ramp-up cut:* the optional serialization-failure retry experiment in M1-05.
+*Ramp-up cut:* the optional serialization-failure retry experiment in M1-05; the multi-round throughput benchmark in M1-07 (laptop timings are too noisy to defend, so the M1-02 speed question stays "inconclusive").
 
 *Theory:* deadlock with two products in opposite order (already reasoned).
 **You'll be able to answer:** What is a lost update? How do you prevent overselling? Optimistic vs pessimistic — when each? Why might `@Transactional` silently do nothing?
-**Design exercise:** Flash sale — 50k users, 100 items.
+**Design exercise:** Flash sale — 50k users, 100 items. *Moved to Interview mode (Days 25–30).*
 
 ## M2 — Orders API & users (trimmed) · Days 5–10 (ramp-up)
 
@@ -134,7 +134,7 @@ Done: M1-01 oversell, M1-02 atomic update, M1-03 optimistic, M1-04 pessimistic.
 ## Interview mode · Days 25–30
 
 - [ ] Mocks: 1 system design, 1 AI/LLM, 1 Java/Spring deep dive
-- [ ] HLD practice: checkout at scale, notification, rate limiter, support agent, enterprise RAG
+- [ ] HLD practice: flash sale (50k users, 100 items; moved from M1), checkout at scale, notification, rate limiter, support agent, enterprise RAG
 - [ ] LLD: 3 timed 90-min machine-coding runs
 - [ ] 8 STAR stories: Ruby→Java migration, Java 25/Boot 4 upgrade, Keycloak RBAC, mentoring, conflict, failure, estimation, a production issue
 - [ ] Angular refresh: signals, change detection, standalone components, RxJS operators (2 sessions)
