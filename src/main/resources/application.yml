@@ -5,6 +5,11 @@ spring:
     url: jdbc:postgresql://localhost:5432/commerce
     username: commerce
     password: commerce
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/commerce
   jpa:
     open-in-view: false
     hibernate:
@@ -13,3 +18,13 @@ spring:
 #  level:
 #    org.hibernate.SQL: DEBUG
 #    com.zaxxer.hikari.HikariConfig: DEBUG
+
+# M2-01: map Keycloak realm roles to ROLE_* authorities. Set to false to see Spring's default mapping.
+commerce:
+  security:
+    keycloak-realm-roles: true
+
+# M2-01: uncomment to see the filter chain at startup (DEBUG) and each filter per request (TRACE).
+#logging:
+#  level:
+#    org.springframework.security: TRACE
