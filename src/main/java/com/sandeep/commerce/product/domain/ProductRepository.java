@@ -1,4 +1,4 @@
-package com.sandeep.commerce.inventory;
+package com.sandeep.commerce.product.domain;
 
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,7 +14,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id = :id")
     Optional<Product> findByIdForUpdate(Long id);
-
 
     @Modifying
     @Query("update Product set stock=stock-:qty, version=version+1 where id=:id AND stock>=:qty")

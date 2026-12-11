@@ -1,5 +1,8 @@
 package com.sandeep.commerce.inventory;
 
+import com.sandeep.commerce.product.domain.Product;
+import com.sandeep.commerce.product.domain.ProductRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -53,7 +56,6 @@ public class InventoryService {
         }
     }
 
-
     private void readCheckAndDecrement(Long productId, int qty){
         Product product = productRepository.findById(productId)
                 .orElseThrow();
@@ -64,7 +66,6 @@ public class InventoryService {
 
         product.updateStock(product.getStock() - qty);
     }
-
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void placeOrderReadCommitted(Long productId, int qty){

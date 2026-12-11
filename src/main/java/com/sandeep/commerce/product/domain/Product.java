@@ -1,4 +1,4 @@
-package com.sandeep.commerce.inventory;
+package com.sandeep.commerce.product.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -42,6 +42,12 @@ public class Product {
     }
 
     public void updateStock(int stock){
+        this.stock = stock;
+    }
+
+    public void update(String name, BigDecimal price, int stock) {
+        this.name = name;
+        this.price = price;
         this.stock = stock;
     }
 }

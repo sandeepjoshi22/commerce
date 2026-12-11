@@ -39,7 +39,6 @@ public class RetryingOrderPlacer {
         }
     }
 
-
     public int placeOrderRepeatableRead(Long productId, int qty) {
         for (int attempt = 1; ; attempt++) {
             try {

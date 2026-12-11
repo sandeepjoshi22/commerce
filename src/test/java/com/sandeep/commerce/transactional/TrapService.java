@@ -1,4 +1,4 @@
-package com.sandeep.commerce;
+package com.sandeep.commerce.transactional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Propagation;
@@ -167,7 +167,6 @@ class TrapService {
     Long lastInnerTxId() {
         return lastInnerTxId;
     }
-
 
     // --- helpers for the traps ---
 

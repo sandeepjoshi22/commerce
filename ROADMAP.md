@@ -2,6 +2,8 @@
 
 The map for the interview sprint. `CARDS.md` is the daily execution list; this file says **what each module covers and why**. The original 7-module roadmap (all cards, ~2.5 h/day pace) is kept in `docs/ROADMAP-full.md`; cards cut here can resume from it after the sprint.
 
+**Revised 2026-12-11 (Day 7):** on the bench, so full speed from today instead of Dec 15. Each card is tagged **keep** (full depth), **simplify** or **skip**; plumbing and measurement experiments are trimmed, and React UI, CI, OpenAPI, observability and modern-Java usage are added. **Priorities (Dec 11):** P0 is the Interview Q&A prep doc, because internal interviews can be scheduled at any time; P1 is this project. On an internal-interview day, the build block is skipped. Daily routine outside the Build block follows the 20-day job search plan doc.
+
 **Target role:** senior backend engineer (Java/Spring) building production AI systems. Not DSA-heavy product companies.
 **Rule zero:** nothing goes on the resume until it exists in this repo.
 
@@ -13,131 +15,137 @@ The map for the interview sprint. `CARDS.md` is the daily execution list; this f
 - **M5 (AI) moves up** so it is built before AI interview rounds start.
 - **Lighter lab mode:** prediction → experiment → result (numbers) → interview version. Multiple rounds and extra experiments only when a result surprises.
 - Anything marked *theory* is learned from reading + the "You'll be able to answer" list, not built.
+- **Revision (Dec 11):** full time from Day 7. Simplifications free about 6–7 days, so the build finishes by about Dec 30 even with the prep doc as P0.
 
 ## Daily shape
 
-**Ramp-up, Days 1–10 (Dec 5–14): 2–3 h/day.** Getting back into study after a long gap; consistency beats volume.
+**From Day 7 (Dec 11): ~7.5 h/day, prep doc first.** The 20-day job search plan doc has the full routine.
 
 | Block | Time | What |
 |---|---|---|
-| DSA | 30 min | 1 problem (easy-medium), pattern order below |
-| Build | 1.5–2 h | Card in **Now**; theory read only as the card needs it |
-| Drill | 15 min | Say one or two Q&A Bank answers out loud |
-
-**Full speed, Days 11–30 (Dec 15–Jan 3): ~7 h/day.**
-
-| Block | Time | What |
-|---|---|---|
-| DSA | 1 h | 2 mediums; log in Notion |
-| Build | 4 h | Card in **Now** |
-| Theory | 1 h | Current module's "You'll be able to answer" list + design exercise |
-| Drill | 0.5–1 h | Say answers out loud; write the lab note's Interview version |
-
-Budget: ~25 h ramp-up + ~140 h full speed ≈ 165 h (was 210). The cuts below absorb the difference; M5 keeps its core.
+| Applications | 30 min | 10 targeted applications, recruiter replies |
+| Prep doc (P0) | 2.5 h | 12–15 Q&A answers out loud, code typed from memory |
+| Build (P1) | 3 h | Card in **Now** |
+| DSA | 45 min | 1 easy/medium problem; log in Notion |
+| SQL / Java 8 | 30 min | Alternate days, written by hand first |
 
 ---
 
 ## Timeline
 
-| Days | Dates | Pace | Module | Outcome |
-|---|---|---|---|---|
-| 1–4 | Dec 5–8 | 2–3 h | M1 finish | Never oversells; every approach defended with numbers |
-| 5–10 | Dec 9–14 | 2–3 h | M2 trimmed | Authenticated users place orders; retries never double-order |
-| 11–18 | Dec 15–22 | 7 h | **M5 expanded** | Order-support assistant: tools, RAG, product search, evals, guardrails |
-| 19–21 | Dec 23–25 | 7 h | M4 trimmed | Order events reach shipment reliably via outbox + Kafka |
-| 22–23 | Dec 26–27 | 7 h | M3 trimmed | Checkout survives slow/failed payments |
-| 24 | Dec 28 | 7 h | M6/M7 slim | Cached, whole stack runs with one command |
-| 25–30 | Dec 29–Jan 3 | 7 h | Interview mode | Mocks, design, stories, resume, portfolio |
+| Days | Dates | Module | Outcome |
+|---|---|---|---|
+| 1–6 | Dec 5–10 | M1, M2-01 | Done: concurrency labs, ADR-001, JWT security |
+| 7–11 | Dec 11–15 | M2 finish + Foundations (X1–X4) | Authenticated users place idempotent orders; CI green; API browsable; metrics and virtual threads on |
+| 12–20 | Dec 16–24 | **M5** (01–03, 05–10) | Assistant with scoped tools, RAG, evals, guardrails, metrics, fallback, React chat page, MCP server; README v1 (X5) on Dec 16 |
+| 21–23 | Dec 25–27 | M4 trimmed | Order events reach shipment reliably via outbox + Kafka |
+| 24–25 | Dec 28–29 | M3 thin + M6-01 | Checkout survives payment failures; catalog cached |
+| 26 | Dec 30 | M7-01 | Whole stack runs with one command; README final |
+| 27–30 | Dec 31–Jan 3 | Interview mode | Mocks, design, stories, resume, portfolio |
 
-**Start applying ~Dec 19–20 (day 15–16)**, once M5-05 (eval suite) passes. Late-December hiring is slow anyway, so technical rounds will mostly land in January, after M5 is complete.
-**If the ramp-up runs over:** M2 slips into Day 11, and M5-09/M5-10 become stretch. M5-01 to M5-07 are never cut.
+**Applying:** Java backend roles from Dec 11 (no AI claims needed). AI-flavoured roles once M5-05 passes (~Dec 20).
+**If behind (e.g. interview days):** cut in this order — M6/M7 extras (k6, cache), M3 down to M3-01 and M3-05, M4-07 SSE, M5-09 MCP. Never cut M5-02, M5-03, M5-05, M5-06, M2-05 or M4-02.
 
 ---
 
-## M1 — Inventory under concurrency (finish) · Days 1–4 (ramp-up)
+## M1 — Inventory under concurrency · DONE (Dec 10)
 
 Done: M1-01 oversell, M1-02 atomic update, M1-03 optimistic, M1-04 pessimistic.
 
-- [ ] M1-05 Isolation levels: `REPEATABLE READ` / `SERIALIZABLE` serialization failures
-- [ ] M1-06 `@Transactional` traps: self-invocation, private methods, checked exceptions, `REQUIRES_NEW` — one test each
-- [ ] M1-07 Comparison table (correctness, failure behaviour, deadlock risk) from the existing lab numbers + short ADR
+- [x] M1-05 Isolation levels: `REPEATABLE READ` / `SERIALIZABLE` serialization failures
+- [x] M1-06 `@Transactional` traps: self-invocation, private methods, checked exceptions, `REQUIRES_NEW` — one test each
+- [x] M1-07 Comparison table (correctness, failure behaviour, deadlock risk) from the existing lab numbers + short ADR
 
 *Ramp-up cut:* the optional serialization-failure retry experiment in M1-05; the multi-round throughput benchmark in M1-07 (laptop timings are too noisy to defend, so the M1-02 speed question stays "inconclusive").
 
 *Theory:* deadlock with two products in opposite order (already reasoned).
 **You'll be able to answer:** What is a lost update? How do you prevent overselling? Optimistic vs pessimistic — when each? Why might `@Transactional` silently do nothing?
 **Design exercise:** Flash sale — 50k users, 100 items. *Moved to Interview mode (Days 25–30).*
+**Known open items, not chased:** `pg_backend_pid` measurement in M1-06, retry on `40001`, the M1-02 speed comparison.
 
-## M2 — Orders API & users (trimmed) · Days 5–10 (ramp-up)
+## M2 — Orders API & users (trimmed) · Days 7–11
 
-- [ ] M2-01 Users + Spring Security + JWT — *generate the config*, then trace the filter chain for one request
-- [ ] M2-02 Product & cart CRUD — *generate*, review against a checklist
-- [ ] M2-03 `POST /orders` from cart: orders + order_items, price snapshot, `BigDecimal` totals; reuse M1 stock decrement
+- [x] M2-01 Users + Spring Security + JWT (Dec 10)
+- [ ] M2-02 Product & cart CRUD — **simplify:** already generated and staged; review, commit, no lab note
+- [ ] M2-03 `POST /orders` from cart — **keep**, design from ADR-001; order status as a sealed type, DTOs as records; short note (Result + Interview version)
 - [ ] M2-04 Validation + `ProblemDetail` errors — *generate*
-- [ ] M2-05 `Idempotency-Key` — **hand-written**: unique constraint, concurrent double-submit, response replay
-- [ ] M2-06 `GET /orders` paginated; reproduce and fix N+1 (short: one repro, one fix)
+- [ ] M2-05 `Idempotency-Key` — **keep, hand-written:** unique constraint, concurrent double-submit, response replay; skip timing measurements
+- [ ] M2-06 `GET /orders` paginated; one N+1 repro, one fix — **keep, short**
 
-*Theory:* filters vs interceptors vs AOP (old M2-07).
+*Theory:* filters vs interceptors vs AOP.
 **You'll be able to answer:** How does Spring Security authenticate a request? What's N+1 and how do you find it? How do idempotency keys work?
-**Design exercise:** HLD of an idempotency layer for a public payments API.
+**Design exercise:** HLD of an idempotency layer → weekly system design practice.
 
-## M5 — AI order-support assistant (expanded centrepiece) · Days 11–18
+## Foundations (new) · Days 7–12, alongside M2
 
-**Stack:** Spring AI 2.0 (Boot 4.1). Ollama for embeddings + everyday dev; DeepSeek API for multi-step tool calling, LLM-as-judge and the final demo. Provider is a profile switch.
+- [ ] X1 CI: GitHub Actions workflow running build + tests (Testcontainers) on every push — *generate*
+- [ ] X2 OpenAPI / Swagger UI with springdoc — *generate*
+- [ ] X3 Observability: Actuator health (liveness/readiness), Micrometer metrics (request latency, orders placed), trace ID in every log line — *generate wiring*; choose the custom metrics yourself
+- [ ] X4 Virtual threads on (`spring.threads.virtual.enabled=true`); one README line on what you observed
+- [ ] X5 Root `README.md` v1 by Dec 16: what it is, architecture diagram, how to run, M1/M2 results; updated after each module
+- [ ] Repo `sandeepjoshi22/commerce` public (or shareable) before applying
 
-- [ ] M5-01 Spring AI setup with `ollama` and `deepseek` profiles; structured output into Java records — *generate wiring*
-- [ ] M5-02 Tools: `getOrders`, `getOrderStatus`, `cancelOrder` — **user scoping hand-written** (the model never chooses whose data)
-- [ ] M5-03 RAG over return/shipping policy docs: chunking choices, pgvector, answers with citations
-- [ ] M5-04 Semantic product search: hybrid (Postgres full-text + vector, merged with RRF), then reranking; compare result quality
-- [ ] M5-05 **Eval suite as JUnit tests:** 25–30 cases (expected tool / expected answer facts), retrieval recall@k, faithfulness via LLM judge
-- [ ] M5-06 Guardrails: prompt injection via a product description, confirmation before cancel, hallucinated order id
-- [ ] M5-07 Log tokens, cost, latency per request; **run the eval suite on Ollama vs DeepSeek**; ADR on which model where
-- [ ] M5-08 Failures: LLM timeout, malformed structured output → fallback model
-- [ ] M5-09 MCP server exposing the commerce tools *(stretch if behind)*
-- [ ] M5-10 SSE streaming + minimal Angular chat UI — *generate the UI* *(stretch if behind)*
+**Modern Java in all new code (no extra card):** records for DTOs, events and tool inputs; sealed types + pattern-matching `switch` for order/payment states; optional structured concurrency in the assistant.
 
-*Theory:* embeddings & vector indexes (HNSW vs IVF), RAG vs fine-tuning, ReAct, agent memory, single vs multi-agent.
+## M5 — AI order-support assistant (centrepiece) · Days 12–20
+
+**Stack:** Spring AI 2.0 (Boot 4.1). Ollama for embeddings only; DeepSeek for chat, tool calling and the demo.
+
+- [ ] M5-01 Spring AI setup; structured output into Java records — *generate wiring* — **simplify:** one provider per job, no running everything on both
+- [ ] M5-02 Tools: `getOrders`, `getOrderStatus`, `cancelOrder` — **keep, hand-written user scoping** (the model never chooses whose data); tool inputs/outputs as records
+- [ ] M5-03 RAG over return/shipping policy docs, pgvector, answers with citations — **keep;** one chunking strategy, note the alternatives
+- [ ] M5-04 Hybrid product search (RRF + reranking) — **skip;** plain vector search only if time allows. RRF and reranking become theory
+- [ ] M5-05 Eval suite as JUnit tests — **simplify:** 12–15 cases (expected tool + expected answer facts), recall@k on policy RAG; LLM-judge faithfulness only if time allows
+- [ ] M5-06 Guardrails — **keep:** prompt injection via a product description, confirmation before cancel; hallucinated order id covered by a scoping test
+- [ ] M5-07 Tokens, cost, latency per request as Micrometer metrics (uses X3) — **simplify:** drop the Ollama-vs-DeepSeek eval comparison and its ADR
+- [ ] M5-08 Failures — **simplify:** LLM timeout + polite fallback message; no fallback model
+- [ ] M5-09 MCP server exposing the commerce tools — **keep small** (2–3 h, Spring AI MCP server starter)
+- [ ] M5-10 **React** (TypeScript) chat page calling the assistant — *generate the UI*; no SSE streaming; no longer stretch
+
+*Theory:* embeddings & vector indexes (HNSW vs IVF), RAG vs fine-tuning, hybrid search + RRF + reranking (from M5-04), ReAct, agent memory, single vs multi-agent.
 **You'll be able to answer:** How do you evaluate an LLM feature? Key RAG design decisions? How do you stop an agent taking unauthorized actions? How do you control LLM cost and latency?
-**Design exercises:** Customer-support agent at scale; enterprise RAG over 10M documents; LLM gateway.
-**Exit check:** eval suite passes, one injection attack resisted, Ollama-vs-DeepSeek numbers written down.
+**Design exercises:** customer-support agent at scale; enterprise RAG over 10M documents; LLM gateway → weekly system design practice.
+**Exit check:** eval suite passes, one injection attack resisted, cost/latency numbers in the README.
 
-## M4 — Reliable events (trimmed) · Days 19–21
+## M4 — Reliable events (trimmed) · Days 21–23
 
-- [ ] M4-01 Reproduce the dual-write problem
-- [ ] M4-02 Transactional outbox + poller
-- [ ] M4-03 Kafka in Docker Compose; `OrderPlaced` keyed by orderId
-- [ ] M4-04 Shipment consumer (single instance)
-- [ ] M4-05 Duplicates: kill consumer before offset commit → idempotent consumer (`processed_events`)
-- [ ] M4-06 Retries, dead-letter topic, poison message
+- [ ] M4-01 Dual-write problem — **skip the experiment;** explain it in the README
+- [ ] M4-02 Transactional outbox + poller — **keep, hand-written**
+- [ ] M4-03 Kafka in Docker Compose; `OrderPlaced` keyed by orderId — **keep**
+- [ ] M4-04 Shipment consumer (single instance) — **keep**
+- [ ] M4-05 Idempotent consumer (`processed_events`) — **keep;** skip the kill-the-consumer experiment
+- [ ] M4-06 Retries + dead-letter topic via Spring Kafka `DefaultErrorHandler` — *generate config*
+- [ ] M4-07 *(optional)* Order-status updates to the React page over SSE — answers the real-time dashboard question
 
-*Theory:* partition assignment and rebalancing with 2 instances, ordering when keyed wrong, outbox vs CDC, exactly-once, consumer lag. One-paragraph ADR: was Kafka justified?
-**Design exercise:** Notification system.
+*Theory:* partition assignment and rebalancing, ordering when keyed wrong, outbox vs CDC, exactly-once, consumer lag. One-paragraph ADR: was Kafka justified?
+**Design exercise:** notification system → weekly system design practice.
 
-## M3 — Checkout & payments (trimmed) · Days 22–23
+## M3 — Checkout & payments (thin) · Days 24–25
 
-- [ ] M3-01 Order/payment states; transitions enforced in code, illegal ones tested
+- [ ] M3-01 Payment states as a sealed type (or enum) + one transition method that rejects illegal moves; test two illegal transitions — **simplify**
 - [ ] M3-02 Fake payment provider with configurable latency and failures — *generate*
-- [ ] M3-03 Hold a tx across the slow call → observe pool exhaustion → split transactions
-- [ ] M3-04 Timeouts + retry with backoff (Resilience4j); why retrying non-idempotent calls is dangerous
-- [ ] M3-05 Compensation: payment fails → release stock
+- [ ] M3-03 Long transaction across the slow call — **skip the pool-exhaustion experiment;** split the transactions and be able to explain why
+- [ ] M3-04 Timeouts + retry with backoff (Resilience4j) — **simplify:** config-level
+- [ ] M3-05 Compensation: payment fails → release stock — **simplify**
 
 *Theory:* saga vs 2PC, reservation expiry with two instances, unknown outcome + reconciliation.
-**Design exercise:** Payment system (HLD).
+**Design exercise:** payment system (HLD) → weekly system design practice.
 
-## M6/M7 — Performance & deploy (slim) · Day 24
+## M6/M7 — Performance & deploy (slim) · Days 25–26
 
-- [ ] M6-01 Redis cache-aside for catalog; invalidation; stampede
-- [ ] M7-01 Multi-stage Dockerfile + full `docker-compose` (app, Postgres/pgvector, Kafka, Redis); README with architecture diagram
+- [ ] M6-01 Redis cache-aside for the catalog with `@Cacheable` + eviction on update — **simplify:** skip the stampede experiment
+- [ ] M7-01 Multi-stage Dockerfile + full `docker-compose` (app, Postgres/pgvector, Kafka, Redis, Keycloak); README final with architecture diagram — **keep**
+- [ ] *(optional)* One k6 run on `POST /orders`: p95 latency and throughput into the README
 
-*Theory:* `EXPLAIN ANALYZE` and composite index column order, k6 + p99, Micrometer/OpenTelemetry, K8s probes and rolling deploys, AWS mapping.
+*Theory:* `EXPLAIN ANALYZE` and composite index column order, k6 + p99, OpenTelemetry tracing, K8s probes and rolling deploys, AWS mapping.
 
-## Interview mode · Days 25–30
+## Interview mode · Days 27–30
 
-- [ ] Mocks: 1 system design, 1 AI/LLM, 1 Java/Spring deep dive
+- [ ] Mocks: dates in the 20-day job search plan doc (core Java + Spring, system design, AI round, full loop)
 - [ ] HLD practice: flash sale (50k users, 100 items; moved from M1), checkout at scale, notification, rate limiter, support agent, enterprise RAG
-- [ ] LLD: 3 timed 90-min machine-coding runs
-- [ ] 8 STAR stories: Ruby→Java migration, Java 25/Boot 4 upgrade, Keycloak RBAC, mentoring, conflict, failure, estimation, a production issue
-- [ ] Angular refresh: signals, change detection, standalone components, RxJS operators (2 sessions)
+- [ ] LLD: **1** timed 90-min machine-coding run (was 3)
+- [ ] **5** STAR stories (was 8; drafted in the Interview Q&A prep doc): Ruby→Java migration, Java/Boot upgrade, Keycloak RBAC, a production issue, mentoring or conflict
+- [ ] Angular refresh (signals, control flow, standalone, RxJS) + React basics for the chat page questions
 - [ ] Resume Projects section final pass; portfolio page linking this repo
 
 ---
@@ -151,14 +159,16 @@ Done: M1-01 oversell, M1-02 atomic update, M1-03 optimistic, M1-04 pessimistic.
 | After | Add to Projects |
 |---|---|
 | M1 | Concurrency lab: oversell reproduced (79–83 units), fixed three ways, measured |
-| M2 | Idempotent order API |
-| M5-05 | RAG + hybrid product search with an eval suite (start applying ~Dec 19–20) |
-| M5 done | Order-support agent: user-scoped tools, guardrails, MCP, model comparison numbers |
+| M2 + X1–X3 | Idempotent order API with JWT security, CI, OpenAPI and metrics |
+| M5-05 | RAG assistant with user-scoped tools and an eval suite (start applying to AI-flavoured roles ~Dec 20) |
+| M5 done | Order-support agent: guardrails, cost/latency metrics, MCP server, React chat UI |
 | M4/M3 | Outbox + Kafka; payment failure handling |
 
 ## Rules
 
 1. One module at a time; meet its exit check, don't polish past it.
 2. Hand-write invariants, concurrency, idempotency, tool scoping and guardrails. Generate plumbing.
-3. Slipped a day? Resume at the parking note and drop a *theory* item, never an M5 card.
+3. Slipped a day? Resume at the parking note; drop a *theory* or optional item, never M5-02, M5-03, M5-05 or M5-06.
 4. Every card ends with an Interview version (3–4 sentences you can say without notes).
+5. Lab notes: hand-written cards keep Prediction → Result → Interview version; generated or simplified cards get Result + Interview version only.
+6. Say each Interview version out loud before closing the card.

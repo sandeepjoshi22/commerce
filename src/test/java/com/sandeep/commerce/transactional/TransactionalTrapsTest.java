@@ -1,4 +1,4 @@
-package com.sandeep.commerce;
+package com.sandeep.commerce.transactional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

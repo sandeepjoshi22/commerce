@@ -1,6 +1,6 @@
 # Commerce Lab — instructions for Claude Code
 
-This is a learning lab, not a product. The owner is building engineering depth by hand, currently in a 30-day interview sprint (Dec 5, 2026 → Jan 3, 2027; Days 1–10 are a 2–3 h/day ramp-up, so keep sessions focused on the card in Now).
+This is a learning lab, not a product. The owner is building engineering depth by hand, currently in a 30-day interview sprint (Dec 5, 2026 → Jan 3, 2027; about 3 h of build a day from Day 7 (Dec 11) after the Dec 11 revision; interview prep is the owner's P0, so some days have no build session; keep sessions focused on the card in Now).
 
 ## Always
 - Read `CARDS.md` first. Work only on the card in **Now** unless told otherwise. `ROADMAP.md` holds the sprint plan; `docs/ROADMAP-full.md` holds the original full roadmap.
@@ -15,7 +15,7 @@ This is a learning lab, not a product. The owner is building engineering depth b
 - Entities for seeded tables, migrations, DTOs, config.
 - Spring Security / JWT configuration, CRUD controllers and services marked *generate* in the roadmap, `ProblemDetail` error handling.
 - Spring AI wiring (profiles, clients, vector store setup), the fake payment provider, Dockerfiles and compose files.
-- The Angular chat UI (M5-10).
+- The React (TypeScript) chat UI (M5-10).
 Tell me what you generated so I can review it.
 
 ## Do

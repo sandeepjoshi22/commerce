@@ -1,9 +1,8 @@
-package com.sandeep.commerce;
+package com.sandeep.commerce.inventory;
 
-import com.sandeep.commerce.inventory.InventoryService;
-import com.sandeep.commerce.inventory.Product;
-import com.sandeep.commerce.inventory.ProductRepository;
-import com.sandeep.commerce.inventory.RetryingOrderPlacer;
+import com.sandeep.commerce.product.domain.Product;
+import com.sandeep.commerce.product.domain.ProductRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
