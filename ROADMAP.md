@@ -66,7 +66,7 @@ Done: M1-01 oversell, M1-02 atomic update, M1-03 optimistic, M1-04 pessimistic.
 ## M2 — Orders API & users (trimmed) · Days 7–11
 
 - [x] M2-01 Users + Spring Security + JWT (Dec 10)
-- [ ] M2-02 Product & cart CRUD — **simplify:** already generated and staged; review, commit, no lab note
+- [x] M2-02 Product & cart CRUD — **simplify:** already generated and staged; review, commit, no lab note
 - [ ] M2-03 `POST /orders` from cart — **keep**, design from ADR-001; order status as a sealed type, DTOs as records; short note (Result + Interview version)
 - [ ] M2-04 Validation + `ProblemDetail` errors — *generate*
 - [ ] M2-05 `Idempotency-Key` — **keep, hand-written:** unique constraint, concurrent double-submit, response replay; skip timing measurements
