@@ -41,6 +41,8 @@ Single source of truth for what's done and what's next. Updated at the end of ev
 
 **Status & priorities (2026-12-11):** on the bench, full speed (~7.5 h/day). P0 = Interview Q&A prep (2.5 h/day; internal interviews can come any time), P1 = this project (3 h/day); on an interview day the build block is skipped. Build should finish by about Dec 30. Applying to Java backend roles from Dec 11; AI-flavoured roles after M5-05 (~Dec 20). Last commit for M2-03: `1862257`. Study notes and the Interview Q&A Bank are in Notion under Commerce Platform. Full M2-01 lab note (with predictions) is in commit `63b1b6a`.
 
+**Session 2026-12-11 (Day 7):** M2-02 and M2-03 closed and pushed (last commit `06cf813`, CARDS.md trimmed). DSA: #11 and #42 (two pointers done). A lot of whiteboard recall: entities, schemas, records, sealed types written from memory. No Notion prep-doc edits seen today. **Next session:** pick the next card first (M2-04 is in Now; the breadth-question idea is open, see the session discussion), and start with the P0 prep doc.
+
 **To do:**
 - Say out loud: the Interview versions of M1-07, M2-01, M2-02 and M2-03 (all written by Claude Code), and the M2-03 open-question answer from the answer sheet headings.
 - Recall the four M2-03 risks without notes on Dec 13–14.
