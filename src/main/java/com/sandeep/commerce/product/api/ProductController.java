@@ -1,24 +1,21 @@
 package com.sandeep.commerce.product.api;
 
-import com.sandeep.commerce.product.dto.ProductRequest;
 import com.sandeep.commerce.product.dto.ProductResponse;
 import com.sandeep.commerce.product.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.net.URI;
-import java.util.List;
-
-/** Reads for any logged-in user; writes need ROLE_ADMIN (see SecurityConfig). */
+/**
+ * Catalogue reads for any logged-in user. Writes are in {@link AdminProductController}.
+ * Page size is capped at 50 by {@code spring.data.web.pageable.max-page-size}.
+ */
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
@@ -27,29 +24,12 @@ class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    List<ProductResponse> list() {
-        return productService.list();
+    PagedModel<ProductResponse> list(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        return new PagedModel<>(productService.list(pageable));
     }
 
     @GetMapping("/{id}")
     ProductResponse get(@PathVariable long id) {
         return productService.get(id);
-    }
-
-    @PostMapping
-    ResponseEntity<ProductResponse> create(@RequestBody ProductRequest request) {
-        var created = productService.create(request);
-        return ResponseEntity.created(URI.create("/products/" + created.id())).body(created);
-    }
-
-    @PutMapping("/{id}")
-    ProductResponse update(@PathVariable long id, @RequestBody ProductRequest request) {
-        return productService.update(id, request);
-    }
-
-    @DeleteMapping("/{id}")
-    ResponseEntity<Void> delete(@PathVariable long id) {
-        productService.delete(id);
-        return ResponseEntity.noContent().build();
     }
 }

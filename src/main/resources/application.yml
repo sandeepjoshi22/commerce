@@ -10,6 +10,10 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8180/realms/commerce
+  data:
+    web:
+      pageable:
+        max-page-size: 50   # M2-02: GET /products?size=1000 gets 50
   jpa:
     open-in-view: false
     hibernate:

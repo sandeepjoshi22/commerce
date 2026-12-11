@@ -4,9 +4,9 @@ import com.sandeep.commerce.product.domain.Product;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -15,7 +15,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** One product line in one user's cart. {@code userId} is the Keycloak {@code sub} claim. */
+/**
+ * One product line in one cart: product id and quantity only, no price.
+ * Rows are written by {@link CartItemRepository}'s native upsert and delete; this entity is for reads.
+ */
 @Entity
 @Table(name = "cart_item")
 @Getter
@@ -26,8 +29,9 @@ public class CartItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id", nullable = false)
-    private String userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cart_id", nullable = false)
+    private Cart cart;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
@@ -35,14 +39,4 @@ public class CartItem {
 
     @Column(nullable = false)
     private int quantity;
-
-    public CartItem(String userId, Product product, int quantity) {
-        this.userId = userId;
-        this.product = product;
-        this.quantity = quantity;
-    }
-
-    public void changeQuantity(int quantity) {
-        this.quantity = quantity;
-    }
 }

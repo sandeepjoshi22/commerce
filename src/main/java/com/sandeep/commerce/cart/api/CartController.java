@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The caller's own cart. The user id is the token's {@code sub}; no endpoint takes a user id. */
+/** The caller's own cart. The owner is the token's {@code sub}; no endpoint takes a user id. */
 @RestController
 @RequestMapping("/cart")
 @RequiredArgsConstructor
@@ -36,13 +36,8 @@ class CartController {
     }
 
     @DeleteMapping("/items/{productId}")
-    CartResponse removeItem(@AuthenticationPrincipal Jwt jwt, @PathVariable long productId) {
-        return cartService.removeItem(jwt.getSubject(), productId);
-    }
-
-    @DeleteMapping
-    ResponseEntity<Void> clear(@AuthenticationPrincipal Jwt jwt) {
-        cartService.clear(jwt.getSubject());
+    ResponseEntity<Void> removeItem(@AuthenticationPrincipal Jwt jwt, @PathVariable long productId) {
+        cartService.removeItem(jwt.getSubject(), productId);
         return ResponseEntity.noContent().build();
     }
 }

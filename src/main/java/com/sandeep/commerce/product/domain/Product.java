@@ -45,9 +45,9 @@ public class Product {
         this.stock = stock;
     }
 
-    public void update(String name, BigDecimal price, int stock) {
+    /** Name and price only. Stock changes go through the inventory paths, never through product edits. */
+    public void rename(String name, BigDecimal price) {
         this.name = name;
         this.price = price;
-        this.stock = stock;
     }
 }
